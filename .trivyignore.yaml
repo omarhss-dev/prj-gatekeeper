@@ -1,36 +1,3 @@
 # Exceptions du scan Trivy (ADR-041).
 # Règle : une entrée = une CVE, un chemin précis, une raison, une date d'expiration.
-vulnerabilities:
-  # npm livré avec node:26-alpine : jamais exécuté par `node dist/main.js`.
-  # Le correctif viendra d'une mise à jour de l'image de base.
-  - id: CVE-2026-109383
-    paths:
-      - usr/local/lib/node_modules/npm/node_modules/undici/package.json
-    expired_at: 2027-01-15
-    statement: undici embarqué dans le npm de l'image de base, non exécuté.
-  - id: CVE-2026-109869
-    paths:
-      - usr/local/lib/node_modules/npm/node_modules/undici/package.json
-    expired_at: 2027-01-15
-    statement: undici embarqué dans le npm de l'image de base, non exécuté.
-  - id: CVE-2026-19534
-    paths:
-      - usr/local/lib/node_modules/npm/node_modules/undici/package.json
-    expired_at: 2027-01-15
-    statement: undici embarqué dans le npm de l'image de base, non exécuté.
-  - id: CVE-2026-87018
-    paths:
-      - usr/local/lib/node_modules/npm/node_modules/undici/package.json
-    expired_at: 2027-01-15
-    statement: undici embarqué dans le npm de l'image de base, non exécuté.
-  - id: CVE-2026-102276
-    paths:
-      - usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json
-    expired_at: 2027-01-15
-    statement: brace-expansion embarqué dans le npm de l'image de base, non exécuté.
-  - id: CVE-2026-102278
-    paths:
-      - usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json
-    expired_at: 2027-01-15
-    statement: brace-expansion embarqué dans le npm de l'image de base, non exécuté.
-  
+vulnerabilities: []
