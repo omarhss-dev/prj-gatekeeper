@@ -30,7 +30,10 @@ jobs:
 
       - name: Installer les dependances
         run: npm ci --ignore-scripts
-
+      
+      - name: Verifier l'arbre des dependances
+        run: npm ls --all
+        
       - name: Lint
         run: npm run lint -w apps/api
 
