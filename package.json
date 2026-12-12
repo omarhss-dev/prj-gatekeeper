@@ -5,6 +5,9 @@
     "apps/*"
   ],
   "scripts": {
-    "postinstall": "npx lefthook install"
+    "postinstall": "lefthook install"
+  },
+  "devDependencies": {
+    "lefthook": "2.3.2"
   }
 }
