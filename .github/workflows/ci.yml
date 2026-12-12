@@ -270,17 +270,23 @@ jobs:
       - name: Migrations (job Container Apps, avant la mise à jour)
         run: |
           az containerapp job update -n "$JOB" -g "$RG" --image "$MIGRATE_REF" -o none
+          TIMEOUT="$(az containerapp job show -n "$JOB" -g "$RG" \
+            --query properties.configuration.replicaTimeout -o tsv)"
+          case "$TIMEOUT" in
+            ''|*[!0-9]*) echo "::error::replicaTimeout illisible : '$TIMEOUT'"; exit 1 ;;
+          esac
+          WAIT=$((TIMEOUT + 60))
+          echo "replicaTimeout : ${TIMEOUT} s ; attente maximale : ${WAIT} s"
           EXEC="$(az containerapp job start -n "$JOB" -g "$RG" --query name -o tsv)"
           test -n "$EXEC"
           echo "Exécution : $EXEC"
-          deadline=$((SECONDS + 360))   # replica_timeout (300 s) + marge
           while :; do
             STATUS="$(az containerapp job execution show -n "$JOB" -g "$RG" \
               --job-execution-name "$EXEC" --query properties.status -o tsv)"
             echo "$(date -u +%T) $STATUS"
             [ "$STATUS" = "Succeeded" ] && break
             [ "$STATUS" = "Failed" ] && { echo "::error::Migration en échec : application non touchée"; exit 1; }
-            [ "$SECONDS" -lt "$deadline" ] || { echo "::error::Migration sans résultat après 360 s"; exit 1; }
+            [ "$SECONDS" -lt "$deadline" ] || { echo "::error::Migration sans résultat après ${WAIT} s (replicaTimeout ${TIMEOUT} s)"; exit 1; }
             sleep 10
           done
 
