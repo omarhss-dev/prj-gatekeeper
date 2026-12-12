@@ -8,7 +8,7 @@ pre-commit:
       glob: "*.{js,json,md}"
       run: npx prettier --check {staged_files}
     secrets:
-      run: gitleaks protect --staged --no-banner
+      run: gitleaks git --staged --redact --no-banner
 commit-msg:
   commands:
     conventional:
