@@ -141,6 +141,7 @@ Les routes métier sont servies sous `/api/v1`. Les sondes restent à la racine,
 
 La sonde _liveness_ ne teste aucune dépendance. Si elle testait la base, une panne de base ferait redémarrer toutes les instances en boucle, et une dégradation deviendrait une panne totale. La sonde _readiness_ teste PostgreSQL : son échec retire l'instance de la répartition de charge sans la redémarrer.
 
+Toutes les routes sont limitées par adresse IP (60 requêtes par minute par défaut, plus strict sur login, register, reservations et le plan de salle, voir src/common/http/rate-limits.js). Au-delà, l'API répond 429 en application/problem+json, avec un en-tête Retry-After. Les sondes /health ne sont jamais limitées.
 ---
 
 ## Chaîne de livraison
@@ -342,7 +343,7 @@ Les mesures de performance se rejouent avec les scripts `apps/api/scripts/*-expl
 
 Ce que le projet ne fait pas encore, dans l'ordre où je le reprendrais :
 
-- **Pas de limitation de débit** sur `/auth/*`, alors que chaque tentative de connexion réserve 19 Mio pour Argon2. **Pas d'en-têtes de sécurité HTTP** (helmet).
+- Limitation de débit en mémoire, par réplica : avec 2 réplicas, la limite réelle double, et un redémarrage remet les compteurs à zéro. Un stockage partagé ne viendra que si une mesure le justifie.
 - **Pas de clé d'idempotence** : un client qui renvoie sa réservation après un délai dépassé reçoit `409` sur ses propres sièges.
 - **Rollback manuel** et pas de règle _expand / contract_ sur les migrations, ce qui serait le prérequis d'un rollback automatique.
 - **Base accessible publiquement derrière un pare-feu**, avec une seule règle permanente, « services Azure ». Un sous-réseau délégué serait l'étape suivante.
