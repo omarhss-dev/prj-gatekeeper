@@ -8,7 +8,11 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { HealthService } from './health.service.js';
+import { SkipThrottle } from '@nestjs/throttler';
 
+// Jamais limitées : les sondes d'Azure appellent ces routes toutes les quelques
+// secondes. Un 429 ferait croire l'application en panne et la ferait redémarrer.
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
   constructor(health) {

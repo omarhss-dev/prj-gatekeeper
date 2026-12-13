@@ -24,6 +24,8 @@ import {
   updateEventSchema,
 } from './events.schemas.js';
 
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMITS } from '../../../common/http/rate-limits.js';
 /**
  * Un :id qui n'est pas un UUID ne désigne aucun événement : 404, comme un
  * UUID inconnu. Sans ce pipe, Postgres lèverait 22P02 (syntaxe uuid
@@ -68,6 +70,7 @@ export class EventsController {
    * L'organisateur vient du token (req.user), jamais du corps.
    */
   @Post()
+  @Throttle({ default: RATE_LIMITS.seatMap })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(['organizer'])
   create(req, body) {

@@ -48,6 +48,7 @@ describe('POST /api/v1/reservations (AppModule, vrai Postgres)', () => {
       LOG_LEVEL: 'fatal',
       DATABASE_URL: process.env.DATABASE_URL,
       JWT_SECRET: 'x'.repeat(32),
+      RATE_LIMIT_ENABLED: 'false',
     });
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule.forRoot(config)],

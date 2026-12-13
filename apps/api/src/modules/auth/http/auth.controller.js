@@ -10,7 +10,8 @@ import {
 import { ZodValidationPipe } from '../../../common/validation/zod-validation.pipe.js';
 import { registerSchema, loginSchema } from './auth.schemas.js';
 import { AuthService } from '../core/auth.service.js';
-
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMITS } from '../../../common/http/rate-limits.js';
 @Controller('auth')
 export class AuthController {
   constructor(auth) {
@@ -18,11 +19,13 @@ export class AuthController {
   }
 
   @Post('register')
+  @Throttle({ default: RATE_LIMITS.register })
   register(body) {
     return this.auth.register(body);
   }
 
   @Post('login')
+  @Throttle({ default: RATE_LIMITS.login })
   @HttpCode(HttpStatus.OK)
   async login(body) {
     const result = await this.auth.login(body);
