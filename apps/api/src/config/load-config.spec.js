@@ -13,7 +13,20 @@ describe('loadConfig', () => {
       PORT: 3000,
       LOG_LEVEL: 'info',
       JWT_TTL_SECONDS: 3600,
+      RATE_LIMIT_ENABLED: true,
     });
+  });
+
+  it("désactive la limitation de débit seulement avec 'false' écrit en toutes lettres", () => {
+    expect(
+      loadConfig({ ...valid, RATE_LIMIT_ENABLED: 'false' }).RATE_LIMIT_ENABLED,
+    ).toBe(false);
+  });
+
+  it('rejette une valeur ambiguë de RATE_LIMIT_ENABLED', () => {
+    expect(() => loadConfig({ ...valid, RATE_LIMIT_ENABLED: '0' })).toThrow(
+      /RATE_LIMIT_ENABLED/,
+    );
   });
 
   it('lit LOG_LEVEL quand il est fourni', () => {

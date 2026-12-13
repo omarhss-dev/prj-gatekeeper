@@ -46,4 +46,8 @@ export const configSchema = z.object({
   // Pas de .default() : un secret par défaut est connu de tous ceux qui lisent
 
   JWT_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(3600),
+  RATE_LIMIT_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 });

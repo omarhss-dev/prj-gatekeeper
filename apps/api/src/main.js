@@ -9,6 +9,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { loadConfig, ConfigValidationError } from './config/load-config.js';
 import { Logger } from 'nestjs-pino';
+import { configureApp } from './common/http/configure-app.js';
 async function bootstrap() {
   // Validation AVANT tout démarrage de Nest, dans ma portée de capture.
   // Un appel de fonction ordinaire, pas un effet de bord de décorateur.
@@ -20,6 +21,7 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger)); // Logger importé depuis 'nestjs-pino'
 
+  configureApp(app);
   // Sans cet appel, SIGTERM tue le processus sans passer par les hooks :
   // onApplicationShutdown (fermeture du pool) ne s'exécuterait jamais.
   app.enableShutdownHooks();

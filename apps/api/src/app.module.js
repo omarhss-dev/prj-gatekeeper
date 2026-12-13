@@ -5,11 +5,13 @@ import { APP_CONFIG } from './config/config.tokens.js';
 import { isValidCorrelationId } from './common/logging/correlation-id.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './modules/health/health.module.js';
-import { APP_FILTER, RouterModule } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { EventsModule } from './modules/events/events.module.js';
 import { ReservationsModule } from './modules/reservations/reservations.module.js';
+import { APP_FILTER, APP_GUARD, RouterModule } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { RATE_LIMITS } from './common/http/rate-limits.js';
 @Module({})
 export class AppModule {
   static forRoot(config) {
@@ -21,6 +23,7 @@ export class AppModule {
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
+        { provide: APP_GUARD, useClass: ThrottlerGuard },
       ],
       exports: [APP_CONFIG],
       imports: [
@@ -49,6 +52,10 @@ export class AppModule {
                 : undefined,
             quietReqLogger: true,
           },
+        }),
+        ThrottlerModule.forRoot({
+          throttlers: [{ name: 'default', ...RATE_LIMITS.global }],
+          skipIf: () => !config.RATE_LIMIT_ENABLED,
         }),
         DatabaseModule.forRoot(config),
         HealthModule,
